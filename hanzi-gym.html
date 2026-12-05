@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ec">
+  <title>字體健身房｜寫字小達人</title>
+  <style>
+    :root {
+      --ink:#26354a; --muted:#66758a; --paper:#fffdf8; --line:#eadfce;
+      --accent:#526fc5; --accent-dark:#4059a6; --soft:#edf1ff;
+      --gold:#f4bd4f; --green:#287b58; --red:#b65b4e;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff8ec;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+    .wrap{max-width:850px;margin:auto;padding:20px 16px 40px}
+    header{text-align:center;margin:8px 0 20px}
+    h1{font-size:clamp(25px,5vw,36px);margin:0 0 6px}
+    header p{margin:0;color:var(--muted)}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0}
+    .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 14px #6d57300b}
+    .label{font-size:14px;font-weight:800;margin-bottom:8px;display:block}
+    select,input,button{font:inherit}
+    select,input{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink)}
+    .task{background:var(--soft);border-radius:12px;padding:12px;margin-top:12px}
+    .task strong{display:block;margin-bottom:4px}
+    .canvas-wrap{max-width:560px;margin:12px auto 0}
+    canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:white;border:1px solid #e5d8c6;border-radius:12px;touch-action:none}
+    .hint{text-align:center;color:var(--muted);font-size:13px;margin:9px 0}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    button{border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;background:#fff;color:var(--ink)}
+    button.primary{background:var(--accent);border-color:var(--accent);color:white}
+    button.primary:hover{background:var(--accent-dark)}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9eafff;outline-offset:2px}
+    .actions button{flex:1;min-width:130px}
+    .feedback{line-height:1.8;min-height:70px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 5px}
+    .stat b{display:block;font-size:22px}
+    .stat span{font-size:13px;color:var(--muted)}
+    details summary{font-weight:800;cursor:pointer}
+    .custom-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+    .small{font-size:13px;color:var(--muted);line-height:1.65}
+    footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+    @media(max-width:480px){.wrap{padding:14px 12px 30px}.card{padding:13px}.top{align-items:flex-start}.stats{gap:5px}.stat{padding:10px 2px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>🏆 字體健身房</h1>
+    <p>寫得端正、寫得舒展、寫得緊密！</p>
+  </header>
+
+  <div class="top">
+    <div><strong>🌟 寫字小達人</strong><div class="small">今天也來練習一個好字！</div></div>
+    <div class="pill">🏅 <span id="score">0</span> 分</div>
+  </div>
+
+  <section class="card">
+    <label class="label" for="wordSelect">選擇練習的生字</label>
+    <select id="wordSelect">
+      <option value="大">大｜撇捺要伸展</option>
+      <option value="木">木｜橫豎要舒展</option>
+      <option value="十">十｜橫豎要寫長</option>
+      <option value="中">中｜上下左右要均勻</option>
+      <option value="田">田｜裡面的空間要適當</option>
+      <option value="明">明｜左右部件要靠攏</option>
+      <option value="好">好｜左右大小要協調</option>
+      <option value="語">語｜左右部件要安排好</option>
+    </select>
+    <div class="task">
+      <strong id="mission">✏️ 任務：撇捺要伸展</strong>
+      <span id="tip">不要把筆畫縮得短短的，試著向外伸展。</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <strong>📝 我的寫字練習區</strong>
+    <div class="canvas-wrap">
+      <canvas id="board" width="640" height="640" aria-label="國字手寫練習區"></canvas>
+    </div>
+    <p class="hint">在方格內用手指或觸控筆寫字。淡色字是參考位置。</p>
+    <div class="actions">
+      <button id="clearBtn" type="button">↻ 重新寫一次</button>
+      <button class="primary" id="checkBtn" type="button">✓ 檢查作品</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <strong>💡 小老師提醒</strong>
+    <div class="feedback" id="feedback" aria-live="polite">先選一個字，在練習區寫寫看吧！</div>
+    <p class="small">提醒：電腦目前只會初步檢查字的大小、位置和伸展範圍，不能真正辨認筆順或判斷每一筆是否正確。請搭配老師示範與參考字一起使用。</p>
+  </section>
+
+  <section class="card">
+    <strong>🏆 今日闖關紀錄</strong>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><b id="attempts">0</b><span>完成次數</span></div>
+      <div class="stat"><b id="stars">0 ⭐</b><span>獲得星星</span></div>
+      <div class="stat"><b id="best">0</b><span>最高分</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>👩‍🏫 老師專用：新增練習生字</summary>
+      <p class="small">輸入一個國字即可加入下拉選單。新增內容會保存在這台平板的瀏覽器中。</p>
+      <div class="custom-row">
+        <input id="customWord" maxlength="1" placeholder="輸入一個國字" aria-label="新增一個國字">
+        <button id="addWord" class="primary" type="button">加入生字</button>
+      </div>
+      <p class="small" id="teacherMessage"></p>
+    </details>
+  </section>
+  <footer>字體健身房｜適合國小三年級寫字練習</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const canvas = $("board");
+  const ctx = canvas.getContext("2d");
+  const SIZE = 640;
+  const tasks = {
+    "大":["撇捺要伸展","撇和捺要向兩側舒展，不要縮得太短。"],
+    "木":["橫豎要舒展","橫畫、豎畫要寫得穩，撇捺也要伸展。"],
+    "十":["橫豎要寫長","橫畫和豎畫都要有適當的長度。"],
+    "中":["上下左右要均勻","中間的豎畫要穩，左右空間要均勻。"],
+    "田":["裡面的空間要適當","外框要端正，裡面的空間不要太擠或太鬆。"],
+    "明":["左右部件要靠攏","日和月之間不要離得太遠，左右空間要協調。"],
+    "好":["左右大小要協調","女和子要安排得宜，部件不要散開。"],
+    "語":["左右部件要安排好","言字旁和吾要靠攏，注意整個字的寬度。"]
+  };
+  let strokes = [], activeStroke = null;
+  let score = 0, attempts = 0, stars = 0, best = 0;
+  let customWords = [];
+  try {
+    customWords = JSON.parse(localStorage.getItem("hanziGymWords") || "[]");
+    const saved = JSON.parse(localStorage.getItem("hanziGymStats") || "{}");
+    score = saved.score || 0; attempts = saved.attempts || 0;
+    stars = saved.stars || 0; best = saved.best || 0;
+  } catch (_) { customWords = []; }
+  $("score").textContent = score;
+  updateStats();
+
+  function draw() {
+    ctx.clearRect(0,0,SIZE,SIZE);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0,0,SIZE,SIZE);
+    ctx.strokeStyle = "#e8a0a0"; ctx.lineWidth = 2;
+    ctx.strokeRect(22,22,596,596);
+    ctx.strokeStyle = "#e9baba"; ctx.lineWidth = 1.5;
+    ctx.setLineDash([8,8]); ctx.beginPath();
+    ctx.moveTo(320,22); ctx.lineTo(320,618);
+    ctx.moveTo(22,320); ctx.lineTo(618,320); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(105,119,140,.22)";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = '400 410px "Noto Serif TC","PMingLiU","MingLiU",serif';
+    ctx.fillText($("wordSelect").value,320,326);
+    ctx.strokeStyle = "#2458b8"; ctx.lineWidth = 13;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const stroke of strokes) {
+      if (!stroke.length) continue;
+      ctx.beginPath(); ctx.moveTo(stroke[0].x,stroke[0].y);
+      for (let i=1;i<stroke.length;i++) ctx.lineTo(stroke[i].x,stroke[i].y);
+      if (stroke.length===1) ctx.lineTo(stroke[0].x+.1,stroke[0].y+.1);
+      ctx.stroke();
+    }
+  }
+  function point(e) {
+    const r = canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*SIZE/r.width,y:(e.clientY-r.top)*SIZE/r.height};
+  }
+  canvas.addEventListener("pointerdown", e => {
+    e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+    activeStroke=[]; activeStroke.push(point(e)); strokes.push(activeStroke); draw();
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!activeStroke) return;
+    e.preventDefault(); activeStroke.push(point(e)); draw();
+  });
+  function endStroke(){activeStroke=null;}
+  canvas.addEventListener("pointerup",endStroke);
+  canvas.addEventListener("pointercancel",endStroke);
+
+  function updateStats() {
+    $("attempts").textContent = attempts;
+    $("stars").textContent = stars + " ⭐";
+    $("best").textContent = best;
+    $("score").textContent = score;
+  }
+  function save() {
+    try {
+      localStorage.setItem("hanziGymStats",JSON.stringify({score,attempts,stars,best}));
+      localStorage.setItem("hanziGymWords",JSON.stringify(customWords));
+    } catch (_) {}
+  }
+  function clearBoard(message) {
+    strokes=[]; activeStroke=null; draw();
+    $("feedback").textContent = message || "再試一次！記得讓筆畫伸展、字體居中。";
+  }
+  $("clearBtn").addEventListener("click",()=>clearBoard());
+  $("wordSelect").addEventListener("change",()=>{
+    const word=$("wordSelect").value;
+    const task=tasks[word] || ["仔細觀察字形","注意字體大小適中、部件靠攏、筆畫舒展。"];
+    $("mission").textContent="✏️ 任務："+task[0];
+    $("tip").textContent=task[1];
+    clearBoard("換了一個新字！先觀察參考字，再開始寫。");
+  });
+  $("checkBtn").addEventListener("click",()=>{
+    const all=strokes.flat();
+    if(all.length<8){
+      $("feedback").textContent="還沒看到完整的字喔！請再寫一次，讓每個筆畫清楚一點。";
+      return;
+    }
+    const xs=all.map(p=>p.x), ys=all.map(p=>p.y);
+    const minX=Math.min(...xs), maxX=Math.max(...xs);
+    const minY=Math.min(...ys), maxY=Math.max(...ys);
+    const width=(maxX-minX)/596, height=(maxY-minY)/596;
+    const centerX=(minX+maxX)/2, centerY=(minY+maxY)/2;
+    const centered=Math.abs(centerX-320)/298<.17 && Math.abs(centerY-320)/298<.17;
+    const goodWidth=width>=.38 && width<=.86;
+    const goodHeight=height>=.38 && height<=.86;
+    let marks=0, notes=[];
+    if(goodWidth){marks++;notes.push("左右寬度不錯");}
+    else if(width<.38) notes.push("左右筆畫可以再伸展一些");
+    else notes.push("左右範圍可以再收整一些");
+    if(goodHeight){marks++;notes.push("上下高度適中");}
+    else if(height<.38) notes.push("上下筆畫可以再拉長一些");
+    else notes.push("上下範圍可以再集中一些");
+    if(centered){marks++;notes.push("字的位置接近中央");}
+    else notes.push("注意字體重心，試著寫在正中央");
+    const earned=marks===3?2:1;
+    attempts++; stars+=earned; score+=marks*10; best=Math.max(best,marks*10);
+    updateStats(); save();
+    const opening=marks===3?"🌟 太棒了！空間安排很不錯！":marks===2?"👏 不錯喔！再注意一個小地方。":"💪 再練習一次，你會越寫越穩！";
+    $("feedback").textContent=opening+" "+notes.join("；")+"。請再對照參考字，檢查實際筆畫和部件比例。";
+  });
+
+  function addOption(word) {
+    if ([...$("wordSelect").options].some(o=>o.value===word)) return false;
+    const opt=document.createElement("option");
+    opt.value=word; opt.textContent=word+"｜自訂生字";
+    $("wordSelect").appendChild(opt); return true;
+  }
+  customWords.forEach(addOption);
+  $("addWord").addEventListener("click",()=>{
+    const word=$("customWord").value.trim();
+    if(!word){$("teacherMessage").textContent="請先輸入一個國字。";return;}
+    if([...$("wordSelect").options].some(o=>o.value===word)){
+      $("teacherMessage").textContent="這個字已經在選單裡了。";return;
+    }
+    customWords.push(word); addOption(word); save();
+    $("customWord").value="";
+    $("teacherMessage").textContent="已加入「"+word+"」，可以從上方選單選取。";
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
