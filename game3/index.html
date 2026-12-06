@@ -159,7 +159,7 @@
     ctx.setLineDash([]);
     ctx.fillStyle = "rgba(105,119,140,.22)";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = "420px '標楷體', 'DFKai-SB', 'BiauKai', serif";
+    ctx.font = "560px '標楷體', 'DFKai-SB', 'BiauKai', serif";
     ctx.fillText($("wordSelect").value,320,326);
     ctx.strokeStyle = "#2458b8"; ctx.lineWidth = 13;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -223,8 +223,8 @@
     const width=(maxX-minX)/596, height=(maxY-minY)/596;
     const centerX=(minX+maxX)/2, centerY=(minY+maxY)/2;
     const centered=Math.abs(centerX-320)/298<.17 && Math.abs(centerY-320)/298<.17;
-    const goodWidth=width>=.38 && width<=.86;
-    const goodHeight=height>=.38 && height<=.86;
+    const goodWidth=width>=.45 && width<=.92;
+    const goodHeight=height>=.45 && height<=.92;
     let marks=0, notes=[];
     if(goodWidth){marks++;notes.push("左右寬度不錯");}
     else if(width<.38) notes.push("左右筆畫可以再伸展一些");
