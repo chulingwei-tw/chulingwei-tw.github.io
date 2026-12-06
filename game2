@@ -1,1 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>除法小達人：生活情境大挑戰</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 圓體字型，適合兒童閱讀 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FEF9E7; /* 溫暖護眼的奶油黃背景 */
+      background-image: radial-gradient(#FDEBD0 2px, transparent 2px);
+      background-size: 28px 28px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    /* 童趣立體按鈕樣式 */
+    .btn-3d {
+      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-green {
+      background-color: #2ECC71;
+      box-shadow: 0 5px 0 #219653;
+    }
+    .btn-green:hover:not(:disabled) {
+      background-color: #27AE60;
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 1px 0 #219653;
+    }
+
+    .btn-blue {
+      background-color: #3498DB;
+      box-shadow: 0 5px 0 #21618C;
+    }
+    .btn-blue:hover:not(:disabled) {
+      background-color: #2980B9;
+    }
+    .btn-blue:active:not(:disabled) {
+      box-shadow: 0 1px 0 #21618C;
+    }
+
+    .btn-orange {
+      background-color: #F39C12;
+      box-shadow: 0 5px 0 #B9770E;
+    }
+    .btn-orange:hover:not(:disabled) {
+      background-color: #E67E22;
+    }
+    .btn-orange:active:not(:disabled) {
+      box-shadow: 0 1px 0 #B9770E;
+    }
+
+    .btn-keypad {
+      background-color: #FFFFFF;
+      border: 2px solid #D6EAF8;
+      box-shadow: 0 4px 0 #AED6F1;
+    }
+    .btn-keypad:hover:not(:disabled) {
+      background-color: #EBF5FB;
+    }
+    .btn-keypad:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #AED6F1;
+    }
+
+    /* 動畫效果 */
+    @keyframes bounceIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      60% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .animate-bounce-in {
+      animation: bounceIn 0.35s ease-out forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 text-slate-800">
+
+  <!-- 主遊戲容器 -->
+  <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border-4 border-amber-300 overflow-hidden">
+    
+    <!-- 頂部標題與音效開關列 -->
+    <header class="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-400 px-5 py-4 flex items-center justify-between text-white shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="text-3xl animate-float">🦁</span>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-wide drop-shadow">除法小達人</h1>
+          <p class="text-xs sm:text-sm font-medium text-amber-50">國小三年級・生活情境大挑戰</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-sound" onclick="toggleSound()" title="開關音效" class="bg-white/25 hover:bg-white/35 active:scale-95 transition rounded-2xl px-3 py-2 text-lg font-bold flex items-center gap-1">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline text-sm">音效</span>
+        </button>
+        <button onclick="showScreen('leaderboard')" title="查看排行榜" class="bg-white text-orange-600 hover:bg-amber-50 active:scale-95 transition rounded-2xl px-3 py-2 text-sm font-extrabold shadow-sm flex items-center gap-1">
+          <span>🏆</span>
+          <span>排行榜</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 1. 開始畫面 ==================== -->
+    <section id="screen-start" class="p-6 sm:p-8 text-center animate-bounce-in">
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5 mb-6">
+        <div class="text-5xl mb-3">🍎 ✏️ 🍪 🎈 🖍️</div>
+        <h2 class="text-2xl font-black text-sky-800 mb-2">準備好接受除法挑戰了嗎？</h2>
+        <p class="text-slate-600 text-base leading-relaxed">
+          每次共有 <span class="font-bold text-orange-600">5 題</span> 生活應用題，<br>
+          答對一題得 <span class="font-bold text-emerald-600">20 分</span>，看看誰又快又準！
+        </p>
+      </div>
+
+      <!-- 玩家名稱輸入 -->
+      <div class="max-w-sm mx-auto mb-6 text-left">
+        <label for="player-name" class="block text-base font-bold text-slate-700 mb-2 ml-1">
+          ✏️ 請輸入你的座號或暱稱：
+        </label>
+        <input
+          type="text"
+          id="player-name"
+          maxlength="12"
+          placeholder="例如：3年2班 小明"
+          class="w-full text-lg font-bold px-4 py-3.5 rounded-2xl border-3 border-amber-300 bg-amber-50/50 focus:bg-white focus:border-orange-400 focus:outline-none text-center text-slate-800 placeholder-slate-400 transition"
+        />
+        <p id="name-error" class="text-rose-500 text-sm font-bold mt-1.5 text-center hidden">
+          ⚠️ 請先輸入你的名字或座號喔！
+        </p>
+      </div>
+
+      <button onclick="startGame()" class="btn-3d btn-green w-full max-w-sm text-white text-xl sm:text-2xl font-black py-4 px-8 rounded-2xl tracking-wider cursor-pointer">
+        🚀 開始挑戰！
+      </button>
+
+      <!-- 小提示卡片 -->
+      <div class="mt-6 grid grid-cols-3 gap-2.5 text-xs sm:text-sm text-slate-600">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+          <div class="text-xl mb-1">💡</div>
+          <div class="font-bold text-emerald-800">九九乘法</div>
+          <div>用乘法想除法</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+          <div class="text-xl mb-1">⏱️</div>
+          <div class="font-bold text-amber-800">計時挑戰</div>
+          <div>越快名次越高</div>
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+          <div class="text-xl mb-1">🏅</div>
+          <div class="font-bold text-purple-800">榮譽榜單</div>
+          <div>爭取前三名獎牌</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 遊戲進行畫面 ==================== -->
+    <section id="screen-game" class="p-4 sm:p-6 hidden">
+      <!-- 狀態列：題號、計時器、目前分數 -->
+      <div class="flex items-center justify-between bg-slate-100 rounded-2xl px-4 py-2.5 mb-4 border border-slate-200">
+        <div class="flex items-center gap-2">
+          <span class="bg-orange-500 text-white text-xs sm:text-sm font-black px-3 py-1 rounded-xl">
+            第 <span id="q-current">1</span> / 5 題
+          </span>
+          <span id="player-badge" class="text-xs sm:text-sm font-bold text-slate-600 truncate max-w-[100px] sm:max-w-[150px]"></span>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-4 font-bold text-sm sm:text-base">
+          <div class="flex items-center gap-1 text-sky-700 bg-sky-100 px-3 py-1 rounded-xl">
+            <span>⏱️</span>
+            <span id="timer-display">0.0</span><span>秒</span>
+          </div>
+          <div class="flex items-center gap-1 text-emerald-700 bg-emerald-100 px-3 py-1 rounded-xl">
+            <span>⭐</span>
+            <span id="score-display">0</span><span>分</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 題目情境卡片 -->
+      <div id="question-card" class="bg-sky-50 border-3 border-sky-200 rounded-3xl p-4 sm:p-6 mb-4 relative">
+        <!-- 視覺圖示提示區 -->
+        <div id="visual-aid" class="bg-white/90 border border-sky-100 rounded-2xl p-3 mb-3 text-center">
+          <div id="visual-emojis" class="text-2xl sm:text-3xl tracking-widest leading-relaxed break-words"></div>
+          <div id="visual-caption" class="text-xs sm:text-sm font-bold text-sky-600 mt-1"></div>
+        </div>
+
+        <!-- 情境文字 -->
+        <p id="question-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed mb-4">
+          題目載入中...
+        </p>
+
+        <!-- 算式填空區 -->
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-amber-200 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-2xl sm:text-3xl font-black text-slate-800 shadow-inner">
+          <span id="eq-dividend" class="text-sky-600">24</span>
+          <span class="text-orange-500">÷</span>
+          <span id="eq-divisor" class="text-emerald-600">6</span>
+          <span class="text-slate-400">=</span>
+          <div id="answer-box" class="min-w-[68px] h-14 px-3 rounded-xl border-3 border-orange-400 bg-amber-50 flex items-center justify-center text-orange-600 text-3xl">
+            ?
+          </div>
+          <span id="eq-unit" class="text-lg sm:text-xl font-bold text-slate-600">顆</span>
+        </div>
+      </div>
+
+      <!-- 即時回饋與提示區 -->
+      <div id="feedback-box" class="hidden rounded-2xl p-3.5 mb-4 text-center font-bold border-2 transition-all">
+        <div id="feedback-title" class="text-lg sm:text-xl mb-1"></div>
+        <div id="feedback-hint" class="text-sm sm:text-base font-medium"></div>
+      </div>
+
+      <!-- 虛擬數字鍵盤 (1~9) + 操作按鈕 -->
+      <div id="keypad-area">
+        <div class="grid grid-cols-5 gap-2 sm:gap-2.5 mb-3">
+          <button onclick="selectDigit(1)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">1</button>
+          <button onclick="selectDigit(2)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">2</button>
+          <button onclick="selectDigit(3)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">3</button>
+          <button onclick="selectDigit(4)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">4</button>
+          <button onclick="selectDigit(5)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">5</button>
+          <button onclick="selectDigit(6)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">6</button>
+          <button onclick="selectDigit(7)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">7</button>
+          <button onclick="selectDigit(8)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">8</button>
+          <button onclick="selectDigit(9)" class="btn-keypad rounded-2xl py-3 sm:py-3.5 text-2xl font-black text-sky-800 cursor-pointer">9</button>
+          <button onclick="clearDigit()" class="btn-keypad bg-rose-50 border-rose-200 text-rose-600 rounded-2xl py-3 sm:py-3.5 text-base sm:text-lg font-black cursor-pointer">清除</button>
+        </div>
+
+        <button id="btn-submit" onclick="checkAnswer()" class="btn-3d btn-green w-full text-white text-xl font-black py-3.5 rounded-2xl cursor-pointer">
+          ✅ 送出答案
+        </button>
+      </div>
+
+      <!-- 下一題按鈕（答對後顯示） -->
+      <button id="btn-next" onclick="nextQuestion()" class="hidden btn-3d btn-blue w-full text-white text-xl font-black py-3.5 rounded-2xl cursor-pointer">
+        ➡️ 下一題
+      </button>
+    </section>
+
+    <!-- ==================== 3. 結算畫面 ==================== -->
+    <section id="screen-result" class="p-6 sm:p-8 text-center hidden animate-bounce-in">
+      <div id="result-trophy" class="text-6xl mb-2">🎉</div>
+      <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-orange-600 mb-1">挑戰完成！</h2>
+      <p id="result-subtitle" class="text-slate-600 font-bold mb-5">太棒了，繼續保持喔！</p>
+
+      <!-- 成績統計卡 -->
+      <div class="bg-amber-50 border-3 border-amber-200 rounded-3xl p-5 mb-6 grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-3 shadow-sm">
+          <div class="text-xs sm:text-sm font-bold text-slate-500 mb-1">總得分</div>
+          <div class="text-2xl sm:text-3xl font-black text-emerald-600"><span id="res-score">100</span><span class="text-sm">分</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 shadow-sm">
+          <div class="text-xs sm:text-sm font-bold text-slate-500 mb-1">答對題數</div>
+          <div class="text-2xl sm:text-3xl font-black text-sky-600"><span id="res-correct">5</span><span class="text-sm">/5題</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 shadow-sm">
+          <div class="text-xs sm:text-sm font-bold text-slate-500 mb-1">花費時間</div>
+          <div class="text-2xl sm:text-3xl font-black text-orange-600"><span id="res-time">18.5</span><span class="text-sm">秒</span></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="restartSamePlayer()" class="btn-3d btn-green flex-1 text-white text-lg font-black py-3.5 px-6 rounded-2xl cursor-pointer">
+          🔄 再玩一次
+        </button>
+        <button onclick="showScreen('leaderboard')" class="btn-3d btn-orange flex-1 text-white text-lg font-black py-3.5 px-6 rounded-2xl cursor-pointer">
+          🏆 查看排行榜
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 排行榜畫面 ==================== -->
+    <section id="screen-leaderboard" class="p-5 sm:p-7 hidden animate-bounce-in">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+          <span>🏆</span>
+          <span>除法小達人排行榜</span>
+        </h2>
+        <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">依分數高→低、時間短→長</span>
+      </div>
+
+      <!-- 排行榜列表 -->
+      <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl overflow-hidden mb-5">
+        <div class="grid grid-cols-12 bg-sky-200/70 text-sky-900 font-black text-xs sm:text-sm py-2.5 px-3 text-center">
+          <div class="col-span-2">名次</div>
+          <div class="col-span-4 text-left pl-2">小達人</div>
+          <div class="col-span-2">得分</div>
+          <div class="col-span-2">時間</div>
+          <div class="col-span-2">日期</div>
+        </div>
+        <div id="leaderboard-list" class="divide-y divide-sky-100 max-h-72 overflow-y-auto">
+          <!-- 動態產生排行榜列 -->
+        </div>
+      </div>
+
+      <!-- 確認清除提示框（取代 confirm()） -->
+      <div id="clear-confirm-box" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 mb-4 text-center">
+        <p class="text-rose-700 font-bold text-sm mb-2.5">確定要清除所有排行榜紀錄並恢復預設名單嗎？</p>
+        <div class="flex justify-center gap-3">
+          <button onclick="confirmClearLeaderboard()" class="bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm px-4 py-1.5 rounded-xl cursor-pointer">確定清除</button>
+          <button onclick="cancelClearLeaderboard()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm px-4 py-1.5 rounded-xl cursor-pointer">取消</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3 justify-between items-center">
+        <button onclick="askClearLeaderboard()" class="text-xs sm:text-sm font-bold text-slate-400 hover:text-rose-500 px-3 py-2 rounded-xl transition cursor-pointer">
+          🗑️ 重置排行榜
+        </button>
+        <div class="flex gap-2.5 ml-auto">
+          <button onclick="backFromLeaderboard()" class="btn-3d btn-blue text-white font-black text-base px-5 py-2.5 rounded-2xl cursor-pointer">
+            🔙 返回遊戲
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 頁尾說明 -->
+  <footer class="mt-4 text-center text-xs sm:text-sm text-slate-500 font-medium">
+    💡 小秘訣：算除法時，想一想「除數 × 多少 ＝ 被除數」就能輕鬆找出答案！
+  </footer>
+
+  <script>
+    // ==================== 音效系統 (Web Audio API) ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) {
+        playTone(523.25, 'sine', 0.1);
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // 忽略瀏覽器音效限制錯誤
+      }
+    }
+
+    function playClickSound() {
+      playTone(600, 'triangle', 0.06);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 'sine', 0.12, 0);     // C5
+      playTone(659.25, 'sine', 0.12, 0.1);   // E5
+      playTone(783.99, 'sine', 0.25, 0.2);   // G5
+    }
+
+    function playWrongSound() {
+      playTone(300, 'sawtooth', 0.18, 0);
+      playTone(240, 'sawtooth', 0.25, 0.15);
+    }
+
+    function playVictorySound() {
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, idx) => playTone(n, 'triangle', 0.18, idx * 0.12));
+    }
+
+    // ==================== 生活情境題庫模板 ====================
+    // 每個情境皆支援動態代入 divisor (2~9) 與 quotient (1~9)，dividend = divisor * quotient
+    const SCENARIO_TEMPLATES = [
+      {
+        emoji: '🍬',
+        item: '顆糖果',
+        unit: '顆',
+        buildText: (total, divisor) => `媽媽買了 ${total} 顆草莓糖果，要平分裝進 ${divisor} 個小袋子裡，每個袋子可以裝幾顆糖果？`,
+        buildCaption: (total, divisor) => `把 ${total} 顆糖果平分成 ${divisor} 袋`
+      },
+      {
+        emoji: '🍎',
+        item: '顆蘋果',
+        unit: '顆',
+        buildText: (total, divisor) => `果園採收了 ${total} 顆紅蘋果，每 ${divisor} 顆裝成一盒禮盒，總共可以裝成幾盒？`,
+        buildCaption: (total, divisor) => `每 ${divisor} 顆蘋果裝成 1 盒`
+      },
+      {
+        emoji: '✏️',
+        item: '枝鉛筆',
+        unit: '枝',
+        buildText: (total, divisor) => `老師準備了 ${total} 枝彩虹鉛筆，要平均獎勵給表現優良的 ${divisor} 位小朋友，每人可以拿到幾枝？`,
+        buildCaption: (total, divisor) => `${total} 枝鉛筆平分給 ${divisor} 位同學`
+      },
+      {
+        emoji: '⛺',
+        item: '位同學',
+        unit: '組',
+        buildText: (total, divisor) => `三年級去戶外教學野餐，全班有 ${total} 位同學，每 ${divisor} 人分成一小組，一共可以分成幾組？`,
+        buildCaption: (total, divisor) => `每 ${divisor} 人圍成 1 組野餐`
+      },
+      {
+        emoji: '⭐',
+        item: '張貼紙',
+        unit: '張',
+        buildText: (total, divisor) => `小美收集了 ${total} 張閃亮星星貼紙，想平均貼在 ${divisor} 張卡片上，每張卡片可以貼幾張貼紙？`,
+        buildCaption: (total, divisor) => `${total} 張貼紙平分貼在 ${divisor} 張卡片`
+      },
+      {
+        emoji: '🍪',
+        item: '塊餅乾',
+        unit: '塊',
+        buildText: (total, divisor) => `烘焙坊剛烤好 ${total} 塊巧克力餅乾，平分放在 ${divisor} 個盤子上，每個盤子裡有幾塊餅乾？`,
+        buildCaption: (total, divisor) => `${total} 塊餅乾平分放在 ${divisor} 個盤子`
+      },
+      {
+        emoji: '🎈',
+        item: '顆氣球',
+        unit: '束',
+        buildText: (total, divisor) => `校慶運動會需要佈置場地，總共有 ${total} 顆彩色氣球，每 ${divisor} 顆綁成一束，可以綁成幾束？`,
+        buildCaption: (total, divisor) => `每 ${divisor} 顆氣球綁成 1 束`
+      },
+      {
+        emoji: '📚',
+        item: '本故事書',
+        unit: '本',
+        buildText: (total, divisor) => `班級圖書角新到了 ${total} 本繪本故事書，要平均擺在 ${divisor} 層書架上，每層書架要放幾本？`,
+        buildCaption: (total, divisor) => `${total} 本書平均放進 ${divisor} 層書架`
+      },
+      {
+        emoji: '🥟',
+        item: '顆水餃',
+        unit: '顆',
+        buildText: (total, divisor) => `晚餐煮了 ${total} 顆香噴噴的水餃，平均分給家裡的 ${divisor} 個人吃，每個人可以吃到幾顆水餃？`,
+        buildCaption: (total, divisor) => `${total} 顆水餃平分給 ${divisor} 個人`
+      },
+      {
+        emoji: '🌸',
+        item: '朵花',
+        unit: '瓶',
+        buildText: (total, divisor) => `花店老闆剪了 ${total} 朵向日葵，每 ${divisor} 朵插在一個花瓶裡，總共需要幾個花瓶？`,
+        buildCaption: (total, divisor) => `每 ${divisor} 朵花插在 1 個花瓶`
+      }
+    ];
+
+    // ==================== 遊戲狀態管理 ====================
+    const TOTAL_QUESTIONS = 5;
+    const POINTS_PER_QUESTION = 20;
+    const STORAGE_KEY = 'grade3_division_leaderboard_v1';
+
+    let playerName = '';
+    let questions = [];
+    let currentIndex = 0;
+    let selectedAnswer = null;
+    let score = 0;
+    let correctCount = 0;
+    let firstTryCorrect = true; // 記錄該題是否一次答對
+    let startTime = 0;
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let lastScreenBeforeLeaderboard = 'start';
+
+    // 預設範例排行榜資料
+    const DEFAULT_LEADERBOARD = [
+      { name: '3年1班 陳小樂', score: 100, correct: 5, time: 14.2, date: '12/01' },
+      { name: '3年3班 林美美', score: 100, correct: 5, time: 19.8, date: '12/02' },
+      { name: '3年2班 張大寶', score: 80, correct: 4, time: 16.5, date: '12/03' },
+      { name: '3年5班 王小宇', score: 80, correct: 4, time: 23.4, date: '12/04' }
+    ];
+
+    // ==================== 畫面切換控制 ====================
+    function showScreen(screenName) {
+      const screens = ['start', 'game', 'result', 'leaderboard'];
+      screens.forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (s === screenName) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      if (screenName === 'leaderboard') {
+        renderLeaderboard();
+      }
+    }
+
+    // 從右上角點擊排行榜時，記住原本在哪個畫面
+    document.querySelector('button[title="查看排行榜"]').onclick = function () {
+      const visibleScreen = ['start', 'game', 'result'].find(
+        s => !document.getElementById(`screen-${s}`).classList.contains('hidden')
+      );
+      if (visibleScreen) {
+        lastScreenBeforeLeaderboard = visibleScreen;
+      }
+      showScreen('leaderboard');
+    };
+
+    function backFromLeaderboard() {
+      cancelClearLeaderboard();
+      showScreen(lastScreenBeforeLeaderboard);
+    }
+
+    // ==================== 題目生成演算法 ====================
+    function generateQuestions() {
+      const generated = [];
+      const usedPairs = new Set(); // 避免同一局出現相同 (除數, 商) 組合
+      const shuffledTemplates = [...SCENARIO_TEMPLATES].sort(() => Math.random() - 0.5);
+
+      while (generated.length < TOTAL_QUESTIONS) {
+        // 除數為一位數 (2~9)，商為一位數 (1~9)
+        const divisor = Math.floor(Math.random() * 8) + 2; // 2..9
+        const quotient = Math.floor(Math.random() * 9) + 1; // 1..9
+        const pairKey = `${divisor}x${quotient}`;
+
+        if (usedPairs.has(pairKey)) continue;
+        usedPairs.add(pairKey);
+
+        const dividend = divisor * quotient;
+        const template = shuffledTemplates[generated.length % shuffledTemplates.length];
+
+        generated.push({
+          dividend,
+          divisor,
+          quotient,
+          emoji: template.emoji,
+          unit: template.unit,
+          text: template.buildText(dividend, divisor),
+          caption: template.buildCaption(dividend, divisor)
+        });
+      }
+      return generated;
+    }
+
+    // ==================== 遊戲流程控制 ====================
+    function startGame() {
+      const nameInput = document.getElementById('player-name');
+      const errorMsg = document.getElementById('name-error');
+      const trimmed = nameInput.value.trim();
+
+      if (!trimmed) {
+        errorMsg.classList.remove('hidden');
+        nameInput.classList.add('animate-shake', 'border-rose-400');
+        playWrongSound();
+        setTimeout(() => nameInput.classList.remove('animate-shake'), 400);
+        nameInput.focus();
+        return;
+      }
+
+      errorMsg.classList.add('hidden');
+      nameInput.classList.remove('border-rose-400');
+      playerName = trimmed;
+
+      initAudio();
+      playClickSound();
+
+      // 重置遊戲數據
+      questions = generateQuestions();
+      currentIndex = 0;
+      score = 0;
+      correctCount = 0;
+      elapsedSeconds = 0;
+
+      document.getElementById('player-badge').textContent = `👤 ${playerName}`;
+      document.getElementById('score-display').textContent = '0';
+      document.getElementById('timer-display').textContent = '0.0';
+
+      showScreen('game');
+      loadQuestion();
+      startTimer();
+    }
+
+    function restartSamePlayer() {
+      playClickSound();
+      questions = generateQuestions();
+      currentIndex = 0;
+      score = 0;
+      correctCount = 0;
+      elapsedSeconds = 0;
+
+      document.getElementById('score-display').textContent = '0';
+      document.getElementById('timer-display').textContent = '0.0';
+
+      showScreen('game');
+      loadQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      stopTimer();
+      startTime = Date.now();
+      timerInterval = setInterval(() => {
+        elapsedSeconds = (Date.now() - startTime) / 1000;
+        document.getElementById('timer-display').textContent = elapsedSeconds.toFixed(1);
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function loadQuestion() {
+      const q = questions[currentIndex];
+      selectedAnswer = null;
+      firstTryCorrect = true;
+
+      // 更新頂部題號
+      document.getElementById('q-current').textContent = currentIndex + 1;
+
+      // 產生可愛視覺提示（最多顯示 36 個圖示避免過長，超過則用分組示意）
+      const visualEmojisEl = document.getElementById('visual-emojis');
+      if (q.dividend <= 30) {
+        // 依商或除數分群排列，幫助學童建立「平分」視覺概念
+        let groupsHtml = [];
+        for (let g = 0; g < q.divisor; g++) {
+          groupsHtml.push(`<span class="inline-block bg-amber-50 border border-amber-200 rounded-xl px-1.5 py-0.5 m-0.5">${q.emoji.repeat(q.quotient)}</span>`);
+        }
+        visualEmojisEl.innerHTML = groupsHtml.join('');
+      } else {
+        // 數字較大時顯示代表性圖示與數量標籤
+        visualEmojisEl.innerHTML = `<span class="inline-block bg-amber-50 border border-amber-200 rounded-xl px-3 py-1">${q.emoji.repeat(Math.min(q.divisor, 9))} × ? 群 ＝ ${q.dividend} ${q.emoji}</span>`;
+      }
+      document.getElementById('visual-caption').textContent = `💡 提示圖解：${q.caption}`;
+
+      // 填入情境與算式
+      document.getElementById('question-text').textContent = q.text;
+      document.getElementById('eq-dividend').textContent = q.dividend;
+      document.getElementById('eq-divisor').textContent = q.divisor;
+      document.getElementById('eq-unit').textContent = q.unit;
+
+      const answerBox = document.getElementById('answer-box');
+      answerBox.textContent = '?';
+      answerBox.className = 'min-w-[68px] h-14 px-3 rounded-xl border-3 border-orange-400 bg-amber-50 flex items-center justify-center text-orange-600 text-3xl transition-all';
+
+      // 重置回饋與按鈕狀態
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.classList.add('hidden');
+      document.getElementById('keypad-area').classList.remove('hidden');
+      document.getElementById('btn-next').classList.add('hidden');
+    }
+
+    // ==================== 數字鍵盤與作答邏輯 ====================
+    function selectDigit(num) {
+      playClickSound();
+      selectedAnswer = num;
+      const answerBox = document.getElementById('answer-box');
+      answerBox.textContent = num;
+      answerBox.classList.remove('border-rose-400', 'bg-rose-50', 'text-rose-600');
+      answerBox.classList.add('border-orange-400', 'bg-amber-100', 'text-orange-600');
+    }
+
+    function clearDigit() {
+      playClickSound();
+      selectedAnswer = null;
+      const answerBox = document.getElementById('answer-box');
+      answerBox.textContent = '?';
+      answerBox.classList.remove('border-rose-400', 'bg-rose-50', 'text-rose-600');
+      answerBox.classList.add('border-orange-400', 'bg-amber-50', 'text-orange-600');
+    }
+
+    function checkAnswer() {
+      const q = questions[currentIndex];
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackHint = document.getElementById('feedback-hint');
+      const answerBox = document.getElementById('answer-box');
+
+      if (selectedAnswer === null) {
+        playWrongSound();
+        feedbackBox.className = 'rounded-2xl p-3.5 mb-4 text-center font-bold border-2 bg-amber-50 border-amber-300 text-amber-800 animate-shake';
+        feedbackTitle.textContent = '🤔 還沒選擇數字喔！';
+        feedbackHint.textContent = '請點選下方 1 ～ 9 的數字按鈕，再按「送出答案」。';
+        feedbackBox.classList.remove('hidden');
+        return;
+      }
+
+      if (selectedAnswer === q.quotient) {
+        // 答對了！
+        playCorrectSound();
+        if (firstTryCorrect) {
+          score += POINTS_PER_QUESTION;
+          correctCount += 1;
+        } else {
+          // 經提示後訂正答對，給予一半鼓勵分數 (10分)
+          score += POINTS_PER_QUESTION / 2;
+          correctCount += 1;
+        }
+        document.getElementById('score-display').textContent = score;
+
+        answerBox.className = 'min-w-[68px] h-14 px-3 rounded-xl border-3 border-emerald-500 bg-emerald-100 flex items-center justify-center text-emerald-700 text-3xl scale-105 transition-all';
+
+        const praises = ['太棒了！完全正確！🎉', '好厲害！你算對了！🌟', '真聰明！除法小高手！👏', '答對囉！繼續保持！🚀'];
+        const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+
+        feedbackBox.className = 'rounded-2xl p-3.5 mb-4 text-center font-bold border-2 bg-emerald-50 border-emerald-300 text-emerald-800 animate-bounce-in';
+        feedbackTitle.textContent = randomPraise;
+        feedbackHint.textContent = `算式驗算：${q.divisor} × ${q.quotient} ＝ ${q.dividend}，所以 ${q.dividend} ÷ ${q.divisor} ＝ ${q.quotient} ${q.unit}！`;
+        feedbackBox.classList.remove('hidden');
+
+        // 隱藏鍵盤，顯示下一題按鈕
+        document.getElementById('keypad-area').classList.add('hidden');
+        const btnNext = document.getElementById('btn-next');
+        btnNext.textContent = currentIndex < TOTAL_QUESTIONS - 1 ? '➡️ 下一題' : '🏁 查看成績結算';
+        btnNext.classList.remove('hidden');
+      } else {
+        // 答錯了，給予乘法逆運算引導提示
+        playWrongSound();
+        firstTryCorrect = false;
+
+        answerBox.className = 'min-w-[68px] h-14 px-3 rounded-xl border-3 border-rose-400 bg-rose-50 flex items-center justify-center text-rose-600 text-3xl animate-shake';
+
+        feedbackBox.className = 'rounded-2xl p-3.5 mb-4 text-center font-bold border-2 bg-rose-50 border-rose-300 text-rose-800 animate-shake';
+        feedbackTitle.textContent = `😅 哎呀，${selectedAnswer} 不太對喔，再試一次！`;
+        feedbackHint.innerHTML = `💡 思考小提示：<span class="underline decoration-amber-400 decoration-2">${q.dividend} ÷ ${q.divisor} = ?</span> ，想一想 <span class="bg-white px-2 py-0.5 rounded-lg border border-rose-200 text-rose-700 font-black">${q.divisor} × ( ? ) ＝ ${q.dividend}</span> 呢？`;
+        feedbackBox.classList.remove('hidden');
+      }
+    }
+
+    function nextQuestion() {
+      playClickSound();
+      currentIndex++;
+      if (currentIndex < TOTAL_QUESTIONS) {
+        loadQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    // ==================== 遊戲結算與排行榜儲存 ====================
+    function finishGame() {
+      stopTimer();
+      playVictorySound();
+
+      const finalTime = parseFloat(elapsedSeconds.toFixed(1));
+
+      // 更新結算畫面數字
+      document.getElementById('res-score').textContent = score;
+      document.getElementById('res-correct').textContent = correctCount;
+      document.getElementById('res-time').textContent = finalTime.toFixed(1);
+
+      // 依分數給予不同鼓勵評語
+      const trophyEl = document.getElementById('result-trophy');
+      const titleEl = document.getElementById('result-title');
+      const subEl = document.getElementById('result-subtitle');
+
+      if (score === 100) {
+        trophyEl.textContent = '👑';
+        titleEl.textContent = `太神啦，${playerName}！滿分 100 分！`;
+        subEl.textContent = '五題全部一次答對，你是真正的除法小達人！';
+      } else if (score >= 80) {
+        trophyEl.textContent = '🏆';
+        titleEl.textContent = `表現超棒，${playerName}！`;
+        subEl.textContent = '離滿分只差一點點了，再挑戰一次吧！';
+      } else if (score >= 60) {
+        trophyEl.textContent = '🌟';
+        titleEl.textContent = `做得很好喔，${playerName}！`;
+        subEl.textContent = '多練習九九乘法表，你會越算越快！';
+      } else {
+        trophyEl.textContent = '💪';
+        titleEl.textContent = `加油，${playerName}！`;
+        subEl.textContent = '沒關係，熟練「除數 × 商 ＝ 被除數」一定會進步！';
+      }
+
+      // 寫入排行榜
+      saveRecordToLeaderboard({
+        name: playerName,
+        score: score,
+        correct: correctCount,
+        time: finalTime,
+        date: getTodayString()
+      });
+
+      showScreen('result');
+    }
+
+    function getTodayString() {
+      const now = new Date();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${m}/${d}`;
+    }
+
+    function getLeaderboardData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_LEADERBOARD));
+          return [...DEFAULT_LEADERBOARD];
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return [...DEFAULT_LEADERBOARD];
+      }
+    }
+
+    function saveRecordToLeaderboard(record) {
+      const list = getLeaderboardData();
+      list.push(record);
+      // 排序規則：總分高到低 -> 花費時間短到長
+      list.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.time - b.time;
+      });
+      // 最多保留前 15 名
+      const topList = list.slice(0, 15);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(topList));
+      } catch (e) {
+        // 忽略 localStorage 寫入失敗
+      }
+    }
+
+    function renderLeaderboard() {
+      const list = getLeaderboardData();
+      list.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.time - b.time;
+      });
+
+      const container = document.getElementById('leaderboard-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-slate-400 font-bold">目前還沒有挑戰紀錄，快來搶下第一名吧！</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item, index) => {
+        let rankBadge = `<span class="font-black text-slate-500">${index + 1}</span>`;
+        let rowBg = 'bg-white';
+
+        if (index === 0) {
+          rankBadge = `<span class="text-xl" title="金牌">🥇</span>`;
+          rowBg = 'bg-amber-50/90';
+        } else if (index === 1) {
+          rankBadge = `<span class="text-xl" title="銀牌">🥈</span>`;
+          rowBg = 'bg-slate-50/90';
+        } else if (index === 2) {
+          rankBadge = `<span class="text-xl" title="銅牌">🥉</span>`;
+          rowBg = 'bg-orange-50/60';
+        }
+
+        // 標記目前玩家最新紀錄
+        const isCurrentPlayer = playerName && item.name === playerName;
+        const highlightClass = isCurrentPlayer ? 'ring-2 ring-inset ring-orange-400 font-black' : '';
+
+        return `
+          <div class="grid grid-cols-12 items-center py-2.5 px-3 text-center text-xs sm:text-sm ${rowBg} ${highlightClass}">
+            <div class="col-span-2 flex justify-center items-center">${rankBadge}</div>
+            <div class="col-span-4 text-left pl-2 font-bold text-slate-800 truncate">${escapeHtml(item.name)}</div>
+            <div class="col-span-2 font-black text-emerald-600">${item.score}分</div>
+            <div class="col-span-2 font-bold text-sky-700">${Number(item.time).toFixed(1)}秒</div>
+            <div class="col-span-2 text-xs text-slate-400 font-medium">${escapeHtml(item.date || '')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // 清除排行榜確認機制
+    function askClearLeaderboard() {
+      playClickSound();
+      document.getElementById('clear-confirm-box').classList.remove('hidden');
+    }
+
+    function cancelClearLeaderboard() {
+      document.getElementById('clear-confirm-box').classList.add('hidden');
+    }
+
+    function confirmClearLeaderboard() {
+      playClickSound();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_LEADERBOARD));
+      cancelClearLeaderboard();
+      renderLeaderboard();
+    }
+
+    // 支援實體鍵盤輸入（方便電腦版學生操作）
+    document.addEventListener('keydown', (e) => {
+      const gameVisible = !document.getElementById('screen-game').classList.contains('hidden');
+      const startVisible = !document.getElementById('screen-start').classList.contains('hidden');
+
+      if (startVisible && e.key === 'Enter') {
+        startGame();
+        return;
+      }
+
+      if (!gameVisible) return;
+
+      const keypadVisible = !document.getElementById('keypad-area').classList.contains('hidden');
+      const nextVisible = !document.getElementById('btn-next').classList.contains('hidden');
+
+      if (keypadVisible) {
+        if (e.key >= '1' && e.key <= '9') {
+          selectDigit(parseInt(e.key, 10));
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          clearDigit();
+        } else if (e.key === 'Enter') {
+          checkAnswer();
+        }
+      } else if (nextVisible && e.key === 'Enter') {
+        nextQuestion();
+      }
+    });
+  </script>
+</body>
+</html>
