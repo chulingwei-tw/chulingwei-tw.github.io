@@ -162,24 +162,28 @@
     clearAllBtn.style.cssText = "background:#c0392b; color:#fff; border:none; border-radius:8px; padding:8px 12px; margin-left:6px; cursor:pointer; font-weight:bold;";
     addBtn.insertAdjacentElement("afterend", clearAllBtn);
   }
-
+  
   function draw() {
     ctx.clearRect(0,0,SIZE,SIZE);
     ctx.fillStyle = "#fff"; ctx.fillRect(0,0,SIZE,SIZE);
-    ctx.strokeStyle = "#e8a0a0"; ctx.lineWidth = 2;
-    ctx.strokeRect(22,22,596,596);
+    
+    // 💡 修正重點：將田字格外框從 22 往內縮到 60，框線寬度改為 520 (640 - 60*2 = 520)
+    ctx.strokeStyle = "#e8a0a0"; ctx.lineWidth = 3;
+    ctx.strokeRect(60, 60, 520, 520);
+    
+    // 💡 十字虛線也跟著內縮對齊到 60 與 580
     ctx.strokeStyle = "#e9baba"; ctx.lineWidth = 1.5;
     ctx.setLineDash([8,8]); ctx.beginPath();
-    ctx.moveTo(320,22); ctx.lineTo(320,618);
-    ctx.moveTo(22,320); ctx.lineTo(618,320); ctx.stroke();
+    ctx.moveTo(320, 60); ctx.lineTo(320, 580);
+    ctx.moveTo(60, 320); ctx.lineTo(580, 320); ctx.stroke();
     ctx.setLineDash([]);
     
     const word = $("wordSelect").value || "大";
     ctx.fillStyle = "rgba(105,119,140,.22)";
-    ctx.font = "510px '標楷體', 'DFKai-SB', 'BiauKai', serif";
+    ctx.font = "500px '標楷體', 'DFKai-SB', 'BiauKai', serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(word, 320, 335);
+    ctx.fillText(word, 320, 330);
 
     ctx.strokeStyle = "#2458b8"; ctx.lineWidth = 13;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -191,6 +195,8 @@
       ctx.stroke();
     }
   }
+
+ 
   function point(e) {
     const r = canvas.getBoundingClientRect();
     return {x:(e.clientX-r.left)*SIZE/r.width,y:(e.clientY-r.top)*SIZE/r.height};
@@ -240,9 +246,9 @@
     const xs=all.map(p=>p.x), ys=all.map(p=>p.y);
     const minX=Math.min(...xs), maxX=Math.max(...xs);
     const minY=Math.min(...ys), maxY=Math.max(...ys);
-    const width=(maxX-minX)/596, height=(maxY-minY)/596;
+    const width=(maxX-minX)/520, height=(maxY-minY)/520;
     const centerX=(minX+maxX)/2, centerY=(minY+maxY)/2;
-    const centered=Math.abs(centerX-320)/298<.17 && Math.abs(centerY-320)/298<.17;
+    const centered=Math.abs(centerX-320)/260<.17 && Math.abs(centerY-320)/260<.17;
     const goodWidth=width>=.45 && width<=.92;
     const goodHeight=height>=.45 && height<=.92;
     let marks=0, notes=[];
