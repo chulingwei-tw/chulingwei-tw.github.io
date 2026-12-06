@@ -118,7 +118,7 @@
   <footer>字體健身房｜適合國小三年級寫字練習</footer>
 </main>
 
-<script>
+  <script>
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -147,27 +147,39 @@
   $("score").textContent = score;
   updateStats();
 
-    function draw() {
+  // 💡 自動調整輸入框上限為 15 個字，並動態加上「刪除全部」按鈕
+  const customInput = $("customWord");
+  const addBtn = $("addWord");
+  if (customInput) {
+    customInput.maxLength = 15;
+    customInput.placeholder = "可一次輸入最多15個生字";
+  }
+  if (addBtn && !$("clearAllWords")) {
+    const clearAllBtn = document.createElement("button");
+    clearAllBtn.id = "clearAllWords";
+    clearAllBtn.type = "button";
+    clearAllBtn.textContent = "🗑️ 刪除全部";
+    clearAllBtn.style.cssText = "background:#c0392b; color:#fff; border:none; border-radius:8px; padding:8px 12px; margin-left:6px; cursor:pointer; font-weight:bold;";
+    addBtn.insertAdjacentElement("afterend", clearAllBtn);
+  }
+
+  function draw() {
     ctx.clearRect(0,0,SIZE,SIZE);
     ctx.fillStyle = "#fff"; ctx.fillRect(0,0,SIZE,SIZE);
-    
-    // 💡 修正重點：將田字格外框從 22 往內縮到 60，框線寬度改為 520 (640 - 60*2 = 520)
-    ctx.strokeStyle = "#e8a0a0"; ctx.lineWidth = 3;
-    ctx.strokeRect(60, 60, 520, 520);
-    
-    // 💡 十字虛線也跟著內縮對齊到 60 與 580
+    ctx.strokeStyle = "#e8a0a0"; ctx.lineWidth = 2;
+    ctx.strokeRect(22,22,596,596);
     ctx.strokeStyle = "#e9baba"; ctx.lineWidth = 1.5;
     ctx.setLineDash([8,8]); ctx.beginPath();
-    ctx.moveTo(320, 60); ctx.lineTo(320, 580);
-    ctx.moveTo(60, 320); ctx.lineTo(580, 320); ctx.stroke();
+    ctx.moveTo(320,22); ctx.lineTo(320,618);
+    ctx.moveTo(22,320); ctx.lineTo(618,320); ctx.stroke();
     ctx.setLineDash([]);
     
     const word = $("wordSelect").value || "大";
     ctx.fillStyle = "rgba(105,119,140,.22)";
-    ctx.font = "500px '標楷體', 'DFKai-SB', 'BiauKai', serif";
+    ctx.font = "510px '標楷體', 'DFKai-SB', 'BiauKai', serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(word, 320, 330);
+    ctx.fillText(word, 320, 335);
 
     ctx.strokeStyle = "#2458b8"; ctx.lineWidth = 13;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -179,8 +191,6 @@
       ctx.stroke();
     }
   }
-
-
   function point(e) {
     const r = canvas.getBoundingClientRect();
     return {x:(e.clientX-r.left)*SIZE/r.width,y:(e.clientY-r.top)*SIZE/r.height};
@@ -230,17 +240,17 @@
     const xs=all.map(p=>p.x), ys=all.map(p=>p.y);
     const minX=Math.min(...xs), maxX=Math.max(...xs);
     const minY=Math.min(...ys), maxY=Math.max(...ys);
-    const width=(maxX-minX)/520, height=(maxY-minY)/520;
+    const width=(maxX-minX)/596, height=(maxY-minY)/596;
     const centerX=(minX+maxX)/2, centerY=(minY+maxY)/2;
-    const centered=Math.abs(centerX-320)/260<.17 && Math.abs(centerY-320)/260<.17;
+    const centered=Math.abs(centerX-320)/298<.17 && Math.abs(centerY-320)/298<.17;
     const goodWidth=width>=.45 && width<=.92;
     const goodHeight=height>=.45 && height<=.92;
     let marks=0, notes=[];
     if(goodWidth){marks++;notes.push("左右寬度不錯");}
-    else if(width<.38) notes.push("左右筆畫可以再伸展一些");
+    else if(width<.45) notes.push("左右筆畫可以再伸展一些");
     else notes.push("左右範圍可以再收整一些");
     if(goodHeight){marks++;notes.push("上下高度適中");}
-    else if(height<.38) notes.push("上下筆畫可以再拉長一些");
+    else if(height<.45) notes.push("上下筆畫可以再拉長一些");
     else notes.push("上下範圍可以再集中一些");
     if(centered){marks++;notes.push("字的位置接近中央");}
     else notes.push("注意字體重心，試著寫在正中央");
@@ -255,21 +265,68 @@
     if ([...$("wordSelect").options].some(o=>o.value===word)) return false;
     const opt=document.createElement("option");
     opt.value=word; opt.textContent=word+"｜自訂生字";
+    opt.dataset.custom = "true";
     $("wordSelect").appendChild(opt); return true;
   }
   customWords.forEach(addOption);
+
+  // 💡 一次批次加入最多 15 個生字
   $("addWord").addEventListener("click",()=>{
-    const word=$("customWord").value.trim();
-    if(!word){$("teacherMessage").textContent="請先輸入一個國字。";return;}
-    if([...$("wordSelect").options].some(o=>o.value===word)){
-      $("teacherMessage").textContent="這個字已經在選單裡了。";return;
+    const raw = $("customWord").value.trim();
+    if(!raw){$("teacherMessage").textContent="請先輸入國字（可一次貼上最多 15 個字）。";return;}
+    
+    // 自動過濾掉空格、逗號與標點符號，只抓出中文字並限制最多 15 個
+    const chars = raw.match(/[\u4e00-\u9fa5]/g) || [];
+    if(chars.length === 0){
+      $("teacherMessage").textContent="請輸入標準國字喔！"; return;
     }
-    customWords.push(word); addOption(word); save();
+    const limitedChars = chars.slice(0, 15);
+    let addedList = [];
+
+    limitedChars.forEach(word => {
+      if(![...$("wordSelect").options].some(o => o.value === word)){
+        customWords.push(word);
+        addOption(word);
+        addedList.push(word);
+      }
+    });
+
+    save();
     $("customWord").value="";
-    $("teacherMessage").textContent="已加入「"+word+"」，可以從上方選單選取。";
+    if(addedList.length > 0){
+      $("wordSelect").value = addedList[0];
+      $("wordSelect").dispatchEvent(new Event("change"));
+      $("teacherMessage").textContent=`已成功加入 ${addedList.length} 個新字：「${addedList.join("、")}」！`;
+    } else {
+      $("teacherMessage").textContent="這些字都已經在選單裡了喔！";
+    }
   });
+
+  // 💡 一次刪除全部自訂生字
+  if ($("clearAllWords")) {
+    $("clearAllWords").addEventListener("click",()=>{
+      if(customWords.length === 0){
+        $("teacherMessage").textContent="目前沒有任何自訂生字可以刪除喔！";
+        return;
+      }
+      if(!confirm("確定要一次刪除全部的自訂生字嗎？")){
+        return;
+      }
+      customWords = [];
+      save();
+      // 從下拉選單移除所有標記為自訂的選項
+      [...$("wordSelect").options].forEach(opt => {
+        if(opt.dataset.custom === "true") opt.remove();
+      });
+      $("wordSelect").selectedIndex = 0;
+      $("wordSelect").dispatchEvent(new Event("change"));
+      $("teacherMessage").textContent="🗑️ 已清空所有自訂生字！";
+    });
+  }
+
   draw();
 })();
 </script>
 </body>
 </html>
+
