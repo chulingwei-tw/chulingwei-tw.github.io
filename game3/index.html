@@ -230,9 +230,9 @@
     const xs=all.map(p=>p.x), ys=all.map(p=>p.y);
     const minX=Math.min(...xs), maxX=Math.max(...xs);
     const minY=Math.min(...ys), maxY=Math.max(...ys);
-    const width=(maxX-minX)/596, height=(maxY-minY)/596;
+    const width=(maxX-minX)/520, height=(maxY-minY)/520;
     const centerX=(minX+maxX)/2, centerY=(minY+maxY)/2;
-    const centered=Math.abs(centerX-320)/298<.17 && Math.abs(centerY-320)/298<.17;
+    const centered=Math.abs(centerX-320)/260<.17 && Math.abs(centerY-320)/260<.17;
     const goodWidth=width>=.45 && width<=.92;
     const goodHeight=height>=.45 && height<=.92;
     let marks=0, notes=[];
