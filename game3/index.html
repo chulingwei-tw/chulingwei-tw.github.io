@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8ec">
   <title>字體健身房｜寫字小達人</title>
@@ -12,7 +11,9 @@
       --gold:#f4bd4f; --green:#287b58; --red:#b65b4e;
     }
     *{box-sizing:border-box}
-    body{margin:0;background:#fff8ec;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+    body{margin:0;background:#fff8ec;color:var(--ink);body {
+  font-family: "標楷體", "DFKai-SB", "BiauKai", serif;
+"Noto Sans TC","Microsoft JhengHei",sans-serif}
     .wrap{max-width:850px;margin:auto;padding:20px 16px 40px}
     header{text-align:center;margin:8px 0 20px}
     h1{font-size:clamp(25px,5vw,36px);margin:0 0 6px}
@@ -158,7 +159,7 @@
     ctx.setLineDash([]);
     ctx.fillStyle = "rgba(105,119,140,.22)";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = '400 410px "Noto Serif TC","PMingLiU","MingLiU",serif';
+    ctx.font = "420px '標楷體', 'DFKai-SB', 'BiauKai', serif";
     ctx.fillText($("wordSelect").value,320,326);
     ctx.strokeStyle = "#2458b8"; ctx.lineWidth = 13;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
