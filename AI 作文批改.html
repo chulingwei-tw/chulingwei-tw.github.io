@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>AI 作文批改 — 打造你自己的批改系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  :root{
+    --bg:#f6f7f9; --surface:#ffffff; --surface2:#f1f3f6; --ink:#172033; --muted:#667085; --line:#e3e7ee;
+    --red:#b42318; --red-soft:#fef3f2; --blue:#175cd3; --blue-soft:#eff6ff; --green:#067647; --amber:#b54708;
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1522; --surface:#171f30; --surface2:#1e293f; --ink:#eef2f7; --muted:#9aa6b8; --line:#2a364d; --red-soft:#2a1715; --blue-soft:#16263f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.65}
+  a{color:var(--blue)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  /* Hero */
+  .hero{padding:36px 0 8px}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+  .hero-badge i{width:8px;height:8px;background:var(--red);border-radius:50%;display:block}
+  h1{font-family:"Noto Serif TC",serif;font-size:clamp(32px,5vw,54px);line-height:1.15;margin:18px 0 12px;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--red);box-shadow:inset 0 -10px 0 var(--red-soft)}
+  .hero p.lead{font-size:17px;color:var(--muted);max-width:720px;margin:0}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .hero-meta span{background:var(--surface);border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-size:13px}
+  /* Tool layout */
+  .tool{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:28px;align-items:start}
+  @media(max-width:860px){.tool{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h2{font-size:18px;margin:0 0 4px}
+  .card .sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+  label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+  select,textarea,input[type="text"]{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit}
+  textarea{min-height:300px;resize:vertical;line-height:1.9;font-family:"Noto Serif TC",serif;font-size:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr}}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;min-height:40px}
+  .btn-primary{background:var(--red);color:#fff;border-color:var(--red);flex:1}
+  .btn-blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .btn:active{transform:translateY(1px)}
+  .samples{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:7px 11px;font-size:13px;cursor:pointer;min-height:36px}
+  .count{font-size:12px;color:var(--muted)}
+  /* Result */
+  .score-hero{display:flex;gap:18px;align-items:center;background:var(--red-soft);border:1px solid color-mix(in srgb,var(--red) 18%, transparent);border-radius:14px;padding:16px}
+  .big-score{font-family:"Noto Serif TC",serif;font-size:56px;line-height:1;font-weight:900;color:var(--red)}
+  .grade{font-size:13px;font-weight:900;background:var(--ink);color:var(--surface);padding:4px 8px;border-radius:999px}
+  .bar-row{margin:12px 0}
+  .bar-head{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+  .bar{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:5px}
+  .bar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+  .bar.red i{background:var(--red)}
+  .feedback{border-top:1px dashed var(--line);padding:12px 0}
+  .feedback h3{margin:0 0 4px;font-size:15px}
+  .feedback p{margin:0;color:var(--muted);font-size:14px}
+  .issue{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:13px;margin:6px 0}
+  .issue b{color:var(--red)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+  @media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--surface2);border-radius:12px;padding:12px;text-align:center}
+  .stat strong{display:block;font-size:20px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .empty{border:1.5px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center;color:var(--muted)}
+  .empty strong{color:var(--ink);display:block;font-size:16px;margin-bottom:6px}
+  /* Sections */
+  section.block{padding:42px 0 6px}
+  section.block h2.sec{font-family:"Noto Serif TC",serif;font-size:28px;margin:0 0 8px}
+  section.block p.sec-sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media(max-width:860px){.flow{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.flow{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .step n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:13px;font-weight:900;margin-bottom:10px}
+  .step h3{margin:0 0 6px;font-size:15px}
+  .step p{margin:0;font-size:13px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--surface2)}
+  tr:last-child td{border-bottom:none}
+  .table-wrap{overflow:hidden;border-radius:14px}
+  @media(max-width:640px){ table,thead,tbody,tr,th,td{display:block} thead{display:none} tr{border-bottom:1px solid var(--line);padding:8px 0} td{border:none;padding:6px 14px} td::before{content:attr(data-l);font-weight:800;font-size:12px;color:var(--muted);display:block} }
+  /* Code */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tab{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-size:13px;min-height:38px}
+  .tab.active{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  pre{background:#0b1220;color:#dbeafe;border-radius:14px;padding:16px;overflow:auto;font-size:12.5px;line-height:1.7;max-height:520px;white-space:pre-wrap;word-break:break-word}
+  @media (prefers-color-scheme: light){ pre{background:#101828} }
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .note{background:var(--blue-soft);border:1px solid #b9d6fe;border-radius:12px;padding:14px 16px;font-size:14px}
+  .warn{background:#fffaeb;border:1px solid #fedf89;border-radius:12px;padding:14px 16px;font-size:14px;color:#7a2e0e}
+  @media (prefers-color-scheme: dark){ .warn{color:#fde68a;background:#2a2110} .note{border-color:#2a4a7a} }
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  ul.tight{margin:8px 0;padding-left:20px} ul.tight li{margin:6px 0;font-size:14px;color:var(--muted)} ul.tight li b{color:var(--ink)}
+  footer{padding:28px 0 36px;color:var(--muted);font-size:13px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+  .toast.show{opacity:1}
+  input[type=range]{width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="hero-badge"><i></i> 魏老師專用 · 自己設計，不用別人的</span>
+    <h1>AI 作文批改<br>打造<em>你自己的</em>批改系統</h1>
+    <p class="lead">你在 Threads 看到的點子很好，但工具應該照你的評分標準走。這一頁直接給你一個能用的批改器、背後的設計藍圖、Prompt 寫法，以及可以放上 GitHub / 你自己網站的程式碼範例（前端 + 後端，後端需另外部署，見下方說明）。</p>
+    <div class="hero-meta"><span>✓ 瀏覽器即可試批改</span><span>✓ 五大向度評分</span><span>✓ 含 GitHub 部署程式碼</span><span>✓ 可換成 OpenAI / Claude / Gemini</span></div>
+  </div>
+
+  <!-- TOOL -->
+  <div class="tool" id="tool">
+    <div class="card">
+      <h2>貼上學生作文，馬上試批改</h2>
+      <p class="sub">下方是「規則引擎示範版」：在瀏覽器本機分析字數、段落、句型、連接詞與標點，不會上傳作文。正式版接上 AI API 後，評語會更像真人老師（程式碼在頁面下方）。</p>
+      <div class="grid2">
+        <div><label for="grade">年級</label><select id="grade"><option value="low">國小中年級</option><option value="high-elem" selected>國小高年級</option><option value="junior">國中</option><option value="senior">高中</option></select></div>
+        <div><label for="genre">文體</label><select id="genre"><option value="narrative" selected>記敘文</option><option value="argument">論說文</option><option value="lyrical">抒情文</option><option value="practical">應用文 / 說明文</option></select></div>
+      </div>
+      <div style="margin-top:12px"><label for="title">作文題目（選填）</label><input type="text" id="title" placeholder="例如：難忘的一天、最敬佩的人、論堅持"></div>
+      <div style="margin-top:12px">
+        <label for="essay">作文內容</label>
+        <textarea id="essay" placeholder="把學生作文貼在這裡，或點下方範例先試一次效果…"></textarea>
+        <div class="row" style="justify-content:space-between;margin-top:6px"><span class="count" id="counter">0 字 · 0 段 · 0 句</span><span class="count">建議 200 字以上，評分較準</span></div>
+      </div>
+      <div style="margin-top:12px"><label>快速範例</label><div class="samples">
+        <button class="chip" onclick="loadSample(0)">範例 1 · 我的媽媽</button>
+        <button class="chip" onclick="loadSample(1)">範例 2 · 論堅持（結構好）</button>
+        <button class="chip" onclick="loadSample(2)">範例 3 · 待加強作文</button>
+      </div></div>
+      <div style="margin-top:14px"><label for="strict">批改嚴格度：<span id="strictLabel">標準</span></label><input type="range" id="strict" min="1" max="3" value="2" oninput="document.getElementById('strictLabel').textContent=['','寬鬆','標準','嚴格'][this.value]"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn btn-primary" onclick="gradeEssay()">✎ 開始批改</button>
+        <button class="btn" onclick="clearAll()">清除</button>
+      </div>
+      <p class="count" style="margin-top:10px">小提醒：示範版用規則判斷，適合先感受流程與介面；要做到「讀懂立意、指出論點漏洞」一定要接 AI 模型，見下方架構。</p>
+    </div>
+
+    <div class="card" id="resultCard">
+      <h2>批改結果</h2>
+      <p class="sub">批改完會產生總分、五向度分數、總評、逐項建議與可下載的批改單。</p>
+      <div id="result">
+        <div class="empty"><strong>還沒有批改結果</strong>在左邊貼一篇作文，點「開始批改」。<br>第一次用，建議先點「範例 2」看一份完整的批改長什麼樣子。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESIGN -->
+  <section class="block">
+    <h2 class="sec">設計藍圖：一個作文批改 AI 是怎麼組成的？</h2>
+    <p class="sec-sub">不要一開始就想做一個大系統。最小可行版本只需要五個零件，之後再慢慢加 OCR 拍照辨識、班級管理、歷程追蹤。</p>
+    <div class="flow">
+      <div class="step"><n>1</n><h3>輸入層</h3><p>文字貼上、檔案上傳，進階再加拍照 OCR（手寫辨識）。先做好文字版就夠用。</p></div>
+      <div class="step"><n>2</n><h3>前處理</h3><p>切段、切句、數字數、抓標點與明顯錯字，先用程式算出客觀數據給 AI 參考。</p></div>
+      <div class="step"><n>3</n><h3>評分引擎</h3><p>核心是 Prompt + 評分規準（Rubric）。把你的評分標準寫死在 Prompt 裡，AI 才會批得一致。</p></div>
+      <div class="step"><n>4</n><h3>結構化輸出</h3><p>要求 AI 回傳 JSON：總分、各向度分數、評語、例句修改。前端才好漂亮呈現。</p></div>
+      <div class="step"><n>5</n><h3>老師複核</h3><p>AI 先批、老師再改。保留「老師最終分」欄位，避免家長質疑分數全由 AI 決定。</p></div>
+    </div>
+
+    <div style="height:16px"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:16%">評分向度</th><th style="width:12%">建議權重</th><th>AI 要看什麼</th><th style="width:28%">給學生的回饋要長這樣</th></tr></thead>
+      <tbody>
+        <tr><td data-l="向度"><b>內容與思想</b></td><td data-l="權重">30%</td><td data-l="看什麼">是否切題、立意是否清楚、有沒有具體事例支撐，而不是空喊口號。</td><td data-l="回饋範例">指出哪一段最有畫面、哪一段偏題，並給一個補事例的方向。</td></tr>
+        <tr><td data-l="向度"><b>結構與組織</b></td><td data-l="權重">25%</td><td data-l="看什麼">開頭、發展、結尾是否完整；段落之間有沒有轉折與連接詞。</td><td data-l="回饋範例">畫出段落功能：這段是舉例、那段是結論，缺了哪一塊直接點名。</td></tr>
+        <tr><td data-l="向度"><b>語言與修辭</b></td><td data-l="權重">25%</td><td data-l="看什麼">詞彙豐富度、句型變化、比喻／排比等修辭、口語化用詞。</td><td data-l="回饋範例">挑 2–3 句示範改寫，讓學生看到「怎麼改會更好」，而不是只扣分。</td></tr>
+        <tr><td data-l="向度"><b>標點與錯字</b></td><td data-l="權重">10%</td><td data-l="看什麼">句號、逗號、引號使用；錯別字與贅字。這一塊規則引擎就能做，不必全靠 AI。</td><td data-l="回饋範例">逐一列出位置與正確寫法，數量多時只列前 5 個避免打擊信心。</td></tr>
+        <tr><td data-l="向度"><b>創意與情感</b></td><td data-l="權重">10%</td><td data-l="看什麼">觀點是否新穎、情感是否真誠、有沒有個人經驗與細節。</td><td data-l="回饋範例">先肯定最真誠的一句，再建議如何把感受寫得更具體。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">最關鍵的一步：Prompt 要這樣寫</h2>
+    <p class="sec-sub">很多人做不好不是模型不夠強，是 Prompt 太空泛。好的批改 Prompt 必須包含：角色、年級、文體、評分規準、輸出格式、語氣限制。</p>
+    <div class="cols">
+      <div class="card"><h2>Prompt 設計原則</h2><ul class="tight">
+        <li><b>先給身分：</b>「你是有 15 年經驗的國小國語老師」比「你是一個 AI」穩定很多。</li>
+        <li><b>分數要綁規準：</b>每個向度給 1–5 級的描述，AI 才不會每次標準漂移。</li>
+        <li><b>強制 JSON 輸出：</b>後端才好解析，前端才能畫分數條與雷達圖。</li>
+        <li><b>先讚美再建議：</b>在 Prompt 裡明寫語氣，避免 AI 講得太嚴厲打擊學生。</li>
+        <li><b>給例句改寫：</b>要求至少挑 2 句原文做示範改寫，這是學生最有感的部分。</li>
+      </ul></div>
+      <div class="card"><h2>選哪個模型？</h2><ul class="tight">
+        <li><b>入門／便宜：</b>GPT-4o-mini、Gemini Flash — 速度快，批一篇成本低，適合全班批量。</li>
+        <li><b>中文評語品質：</b>Claude、GPT-4o — 理解立意與修辭較細膩，評語更像真人。</li>
+        <li><b>隱私考量：</b>學生作文不要直接存在第三方；批完只存分數與評語，原文定期刪除。</li>
+        <li><b>省錢技巧：</b>標點錯字先用程式規則抓，AI 只負責內容與結構，可省 30% 以上 token。</li>
+      </ul>
+      <div class="note" style="margin-top:12px"><b>安全提醒：</b>API Key 絕對不能寫在前端 HTML 裡，任何人按 F12 就看得到。一定要經過你自己的後端或 Cloudflare Worker 轉發，下方程式碼就是這樣設計的。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODE -->
+  <section class="block" id="code">
+    <h2 class="sec">程式碼：直接放上你的網站 / GitHub</h2>
+    <p class="sec-sub">上線需要兩邊一起完成：<b>index.html</b>（前端，放 GitHub Pages）、<b>app.py</b>（後端，需部署到 Render／Railway 等平台並保管 API Key）、<b>prompt.txt</b>。只放前端到 GitHub Pages 還不能呼叫 AI，必須先部署後端、再把後端網址填回前端。點分頁切換，右上角可一鍵複製。</p>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(event,'tab-html')">① index.html 前端</button>
+      <button class="tab" onclick="switchTab(event,'tab-py')">② app.py 後端</button>
+      <button class="tab" onclick="switchTab(event,'tab-prompt')">③ Prompt 模板</button>
+      <button class="tab" onclick="switchTab(event,'tab-deploy')">④ GitHub 部署步驟</button>
+      <span style="flex:1"></span>
+      <button class="btn" onclick="copyCurrent()">⧉ 複製目前分頁程式碼</button>
+    </div>
+
+    <div id="tab-html"><pre><code id="code-html">&lt;!-- index.html：前端頁面，放 GitHub Pages 託管
+     注意：GitHub Pages 只能放靜態頁，本身不能呼叫 AI。
+     必須先部署下方 app.py 後端，再把 BACKEND_URL 改成你的後端網址。 --&gt;
+&lt;!doctype html&gt;
+&lt;html lang="zh-Hant"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;
+&lt;title&gt;AI 作文批改&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;AI 作文批改&lt;/h1&gt;
+  &lt;select id="grade"&gt;&lt;option&gt;國小高年級&lt;/option&gt;&lt;option&gt;國中&lt;/option&gt;&lt;/select&gt;
+  &lt;textarea id="essay" rows="12" placeholder="貼上作文…"&gt;&lt;/textarea&gt;
+  &lt;button onclick="gradeEssay()"&gt;開始批改&lt;/button&gt;
+  &lt;pre id="out"&gt;&lt;/pre&gt;
+&lt;script&gt;
+// ★ 部署後端後，把這裡換成你的後端網址，例如 https://essay.onrender.com
+const BACKEND_URL = "https://請填入你的後端網址";
+async function gradeEssay(){
+  const gradeVal = document.getElementById("grade").value;
+  const essayVal = document.getElementById("essay").value;
+  const outEl = document.getElementById("out");
+  const res = await fetch(BACKEND_URL + "/grade", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ grade: gradeVal, essay: essayVal })
+  });
+  const data = await res.json();
+  outEl.textContent = "總分：" + data.total + "\n總評：" + data.comment;
+}
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</code></pre></div>
+
+    <div id="tab-py" style="display:none"><pre><code id="code-py"># app.py — Flask 後端：API Key 只放在這裡，用環境變數讀取
+# 安裝：pip install flask flask-cors openai
+# 執行：OPENAI_API_KEY=sk-xxxx python app.py
+import os, json
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from openai import OpenAI
+
+app = Flask(__name__); CORS(app)
+client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+
+PROMPT = open("prompt.txt", encoding="utf-8").read()
+
+@app.post("/grade")
+def grade():
+    d = request.get_json()
+    msg = f"年級：{d['grade']}\n作文：\n{d['essay']}"
+    r = client.chat.completions.create(
+        model="gpt-4o-mini",
+        response_format={"type": "json_object"},
+        messages=[{"role":"system","content":PROMPT},
+                  {"role":"user","content":msg}])
+    return jsonify(json.loads(r.choices[0].message.content))
+
+if __name__ == "__main__":
+    app.run(port=5000)</code></pre></div>
+
+    <div id="tab-prompt" style="display:none"><pre><code id="code-prompt"># prompt.txt — 存成獨立檔案，方便隨時調整評分標準
+你是一位有 15 年教學經驗的國語老師，擅長用鼓勵的方式指導學生寫作。
+
+請依照以下規準批改作文，並只回傳 JSON，不要加任何說明文字：
+- content 內容與思想（30分）：是否切題、立意清楚、有具體事例
+- structure 結構組織（25分）：起承轉合完整、段落銜接自然
+- language 語言修辭（25分）：詞彙豐富、句型有變化、善用修辭
+- punctuation 標點錯字（10分）：標點正確、錯別字數量
+- creativity 創意情感（10分）：觀點新穎、情感真誠
+
+輸出格式：
+{"total": 總分, "scores": {"content":0,"structure":0,"language":0,
+ "punctuation":0,"creativity":0},
+ "comment": "80字內總評，先肯定優點",
+ "suggestions": ["具體建議1","具體建議2","具體建議3"],
+ "rewrites": [{"original":"原文句子","revised":"改寫後句子","reason":"原因"}]}
+
+語氣要求：先讚美、再建議；不使用「很差」「不及格」等打擊性字眼。</code></pre></div>
+
+    <div id="tab-deploy" style="display:none"><pre><code id="code-deploy"># GitHub 部署步驟（約 10 分鐘）
+
+1. 在 GitHub 新增 repo，例如 essay-grader
+2. 把 index.html 推上去：
+   git init && git add . && git commit -m "init"
+   git remote add origin https://github.com/你的帳號/essay-grader.git
+   git push -u origin main
+3. 前端上線：Repo → Settings → Pages → Source 選 main branch
+   約 1 分鐘後就有 https://你的帳號.github.io/essay-grader/
+4. 後端不要放 GitHub Pages（它只能放靜態頁）：
+   把 app.py 部署到 Render / Railway / Zeabur（都有免費額度）
+   在後台環境變數設定 OPENAI_API_KEY，不要寫死在程式碼裡
+5. 把 index.html 裡的 BACKEND_URL 改成你的後端網址
+6. 完成！之後改 Prompt 只改 prompt.txt，不用動程式。
+
+進階：全班使用時加一個簡單密碼頁，避免 API 被陌生人盜刷。</code></pre></div>
+
+    <div class="warn" style="margin-top:14px"><b>魏老師最容易踩的坑：</b>只把前端放上 GitHub Pages、把 API Key 直接寫在 HTML 裡。學生或家長只要檢視原始碼就能拿走你的 Key 去刷額度。正確做法永遠是：前端公開、後端藏 Key。</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">下一步你可以這樣擴充</h2>
+    <div class="cols">
+      <div class="card"><h2>第二階段（一個週末）</h2><ul class="tight"><li><b>拍照 OCR：</b>接 Azure / Google Vision，學生手寫稿拍照就能批。</li><li><b>班級名單：</b>用 Google Sheet 當簡易資料庫，記錄每位學生歷次分數。</li><li><b>列印批改單：</b>把結果排成 A4，老師簽名後發回，家長最買單。</li></ul></div>
+      <div class="card"><h2>第三階段（穩定使用後）</h2><ul class="tight"><li><b>歷程圖表：</b>同一學生多次作文的分數曲線，看見進步比單次分數更重要。</li><li><b>範文對照：</b>批完自動附一篇同題範文，讓學生知道好作文長什麼樣。</li><li><b>老師覆核流程：</b>AI 分數只是建議，系統保留老師改分與加註欄位。</li></ul></div>
+    </div>
+  </section>
+
+  <footer>這一頁的示範批改在你的瀏覽器本機運算，作文不會離開裝置。正式版請依上方架構接上你自己的後端與 API Key，評分標準就能完全照你的教學理念走。</footer>
+</div>
+<div class="toast" id="toast">已複製</div>
+
+<script>
+var samples=[
+"我的媽媽\n\n我的媽媽是一個很溫柔的人。她每天早上都很早起床，幫我準備早餐，有熱熱的牛奶和好吃的吐司。\n\n媽媽的工作很忙，但是她每天晚上都會陪我寫功課。如果我有不會的題目，她都會很有耐心地教我，從來不會生氣。\n\n記得有一次我生病發燒，媽媽整晚都沒有睡覺，一直用毛巾幫我擦身體，還一直摸我的額頭。我覺得媽媽真的很辛苦，也很愛我。\n\n我很愛我的媽媽，以後長大我也要好好孝順她，讓她每天都開開心心的。",
+"論堅持\n\n俗話說：「堅持到底，就是勝利。」很多事情看起來很困難，但只要不放棄，最後往往能得到意想不到的成果。堅持不是盲目地重複，而是明知辛苦仍然選擇向前。\n\n首先，堅持能幫助我們累積實力。例如愛迪生發明電燈時，失敗了上千次，但他沒有因此退縮，反而把每一次失敗都當成排除錯誤的方法，最後終於成功。其次，堅持也能磨練一個人的意志。當我們在低潮時仍然努力，心智會變得更加成熟。\n\n然而，堅持並不代表固執。如果方向錯誤，再努力也只是離目標更遠。因此，我們在堅持的同時，也要懂得反省與調整。\n\n總之，成功很少是一蹴可幾的。唯有腳踏實地、持之以恆，並且在過程中不斷修正，我們才能真正走向屬於自己的勝利。",
+"難忘的旅行\n\n上個星期我們全家去旅行，去了很多很多地方，玩的很開心很開心。\n\n我們先去了一個公園，公園很大很大，有很多花，很多樹，我和弟弟跑來跑去，跑來跑去，跑的很累。然後我們去吃東西，東西很好吃很好吃，我吃了好多好多。\n\n後來下雨了我們就回家了，我覺得這次旅行很難忘，希望下次還可以去玩"
+];
+var currentTab='code-html';
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)}
+function switchTab(e,id){document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active')});e.currentTarget.classList.add('active');['tab-html','tab-py','tab-prompt','tab-deploy'].forEach(function(x){document.getElementById(x).style.display=(x===id?'block':'none')});currentTab='code-'+id.split('-')[1];if(id==='tab-deploy')currentTab='code-deploy';if(id==='tab-prompt')currentTab='code-prompt';}
+function copyCurrent(){var el=document.getElementById(currentTab);if(!el)return;navigator.clipboard.writeText(el.textContent).then(function(){toast('已複製程式碼，去 GitHub 貼上吧')}).catch(function(){toast('複製失敗，請手動選取文字')})}
+function loadSample(i){document.getElementById('essay').value=samples[i];if(i===0)document.getElementById('title').value='我的媽媽';if(i===1){document.getElementById('title').value='論堅持';document.getElementById('genre').value='argument'}if(i===2)document.getElementById('title').value='難忘的旅行';updateCount();toast('已載入範例，點「開始批改」試試')}
+function clearAll(){document.getElementById('essay').value='';document.getElementById('title').value='';updateCount();document.getElementById('result').innerHTML='<div class="empty"><strong>還沒有批改結果</strong>在左邊貼一篇作文，點「開始批改」。</div>'}
+function updateCount(){var v=document.getElementById('essay').value;var chars=v.replace(/\s/g,'').length;var paras=v.trim()?v.trim().split(/\n\s*\n|\n/).filter(function(x){return x.trim()}).length:0;var sents=v.split(/[。！？]/).filter(function(x){return x.trim()}).length;document.getElementById('counter').textContent=chars+' 字 · '+paras+' 段 · '+sents+' 句'}
+document.getElementById('essay').addEventListener('input',updateCount);
+
+function gradeEssay(){
+  var text=document.getElementById('essay').value.trim();
+  if(text.replace(/\s/g,'').length<30){toast('作文太短了，請至少輸入 30 字再批改');document.getElementById('essay').focus();return}
+  var genre=document.getElementById('genre').value;
+  var strict=parseInt(document.getElementById('strict').value,10);
+  var clean=text.replace(/\s/g,'');
+  var chars=clean.length;
+  var paras=text.split(/\n/).filter(function(x){return x.trim()});
+  var sents=text.split(/[。！？]/).filter(function(x){return x.trim()});
+  var avgSent=sents.length?chars/sents.length:0;
+  var unique={};for(var i=0;i<clean.length;i++)unique[clean[i]]=1;var uniqRatio=Object.keys(unique).length/Math.max(chars,1);
+  var connectors=['然而','因此','不僅','而且','首先','其次','最後','例如','總之','換句話說','因為','所以','雖然','但是','於是','接著','記得','覺得'];
+  var connCount=0;connectors.forEach(function(w){connCount+=(text.split(w).length-1)});
+  var punctErrors=[];
+  if(/,,|,,|。。/.test(text))punctErrors.push('出現重複標點');
+  if(/[a-zA-Z][，。]/.test(text)||/[,;:!?]/.test(text.replace(/[0-9]:[0-9]/g,'')))punctErrors.push('混用了英文標點，中文作文請用全形標點');
+  if(!/[。！？」]$/.test(text))punctErrors.push('結尾缺少句號或標點');
+  if(/的很|玩的|吃的|跑的/.test(text))punctErrors.push('「的／得」可能混用，例如「玩的很開心」應為「玩得很開心」');
+  // repeated bigrams
+  var reps=[];var seen={};var m=text.match(/.{2,4}很.{0,2}|(.{2,})\1/g);if((text.match(/很開心/g)||[]).length>1)reps.push('「很開心」重複出現，可換成「興奮、滿足、心裡暖暖的」');
+  if((text.match(/很多/g)||[]).length>=3)reps.push('「很多」用了多次，建議換成具體數量或畫面');
+  if((text.match(/很好/g)||[]).length>=2||(text.match(/很大/g)||[]).length>=2)reps.push('形容詞較單一，多用「很大／很好」會讓畫面變模糊');
+
+  function clamp(v){return Math.max(35,Math.min(97,Math.round(v)))}
+  var adj=(strict-2)*-4; // stricter lowers scores
+  var content=clamp(55 + Math.min(chars/18,22) + (paras.length>=3?8:0) + (text.indexOf('例如')>-1||text.indexOf('記得')>-1?7:0) + adj);
+  var structure=clamp(48 + paras.length*9 + Math.min(connCount*2.2,18) + (text.indexOf('總之')>-1||text.indexOf('最後')>-1?6:0) + adj);
+  var language=clamp(50 + uniqRatio*95 + Math.min(connCount*1.4,12) - reps.length*5 + adj);
+  var punctuation=clamp(92 - punctErrors.length*13 + adj);
+  var creativity=clamp(52 + uniqRatio*70 + (text.indexOf('就像')>-1||text.indexOf('好像')>-1||text.indexOf('彷彿')>-1?10:0) + adj);
+  if(genre==='argument'&&text.indexOf('例如')===-1)content-=6;
+  var total=Math.round(content*.30+structure*.25+language*.25+punctuation*.10+creativity*.10);
+  var gradeLabel=total>=90?'甲上 · 優秀':total>=82?'甲 · 優良':total>=74?'乙 · 良好':total>=65?'丙 · 待加強':'丁 · 需要多練習';
+
+  var comments={
+    content: content>=82?'立意清楚，而且有具體事例支撐，讀起來很能說服人。':content>=70?'主題明確，不過事例可以再具體一點，多寫「發生了什麼、你當時怎麼想」。':'有點抓不到重點，建議先用一句話寫出你最想表達的意思，再圍繞它選材料。',
+    structure: structure>=82?'段落安排完整，有開頭、有發展、也有收尾，銜接很順。':structure>=70?'大致有分段，但段與段之間可以多加連接詞，讓讀者知道你在轉折還是舉例。':'段落太少或跳得太快，建議至少分成「開頭—經過—感受／結論」三段。',
+    language: language>=82?'詞彙豐富，句型有變化，讀起來不單調。':language>=70?'句子通順，但形容詞略為重複，試著把「很好、很大」換成更具體的描寫。':'用詞比較口語和重複，建議多用五感描寫：看到、聽到、聞到什麼。',
+    punctuation: punctErrors.length===0?'標點使用正確，這一點做得很好，繼續保持。':'有 '+punctErrors.length+' 處標點／用字要注意，詳見下方提醒，改掉就能明顯進步。',
+    creativity: creativity>=80?'有個人感受和細節，不是套話，這是這篇最珍貴的地方。':'情感是有的，但寫得比較籠統，把最有感覺的那一刻放大、慢寫，會更打動人。'
+  };
+  var overall= total>=82?'這是一篇完成度很高的作文，結構和內容都站得住，只要再把幾句話打磨得更精準，就能再上一層。':total>=70?'這篇作文基礎不錯，主題清楚、句子也通順。目前最值得投資的是「把抽象感受寫成具體畫面」，改完會差很多。':'這篇還在起步階段，但方向是對的。先別急著追求華麗詞藻，把事情交代清楚、分好段落，就是最大的進步。';
+
+  var dims=[['內容與思想',content,'red'],['結構與組織',structure,''],['語言與修辭',language,''],['標點與錯字',punctuation,''],['創意與情感',creativity,'']];
+  var bars=dims.map(function(d){return '<div class="bar-row"><div class="bar-head"><span>'+d[0]+'</span><span>'+d[1]+' 分</span></div><div class="bar '+(d[2]||'')+'"><i style="width:'+d[1]+'%"></i></div></div>'}).join('');
+  var issues=(punctErrors.concat(reps)).map(function(x){return '<div class="issue">✎ <b>提醒：</b>'+x+'</div>'}).join('')||'<div class="issue">✎ 沒有抓到明顯的標點或重複用詞問題，做得好。</div>';
+  var fb=dims.map(function(d,i){var keys=['content','structure','language','punctuation','creativity'];return '<div class="feedback"><h3>'+d[0]+' · '+d[1]+' 分</h3><p>'+comments[keys[i]]+'</p></div>'}).join('');
+
+  document.getElementById('result').innerHTML=
+    '<div class="score-hero"><div class="big-score">'+total+'</div><div><span class="grade">'+gradeLabel+'</span><p style="margin:8px 0 0;font-size:14px">'+overall+'</p></div></div>'
+    +'<div class="stats"><div class="stat"><strong>'+chars+'</strong><span>總字數</span></div><div class="stat"><strong>'+paras.length+'</strong><span>段落數</span></div><div class="stat"><strong>'+sents.length+'</strong><span>句子數</span></div><div class="stat"><strong>'+avgSent.toFixed(1)+'</strong><span>平均句長（字）</span></div></div>'
+    +bars+'<div style="height:6px"></div>'+issues+fb
+    +'<div class="row" style="margin-top:14px"><button class="btn btn-blue" onclick="downloadReport('+total+',\''+gradeLabel+'\')">⬇ 下載批改單 (.txt)</button><button class="btn" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">回到頂部再改一篇</button></div>'
+    +'<p class="count" style="margin-top:10px">此分數由瀏覽器規則引擎估算（字數、段落、連接詞、詞彙多樣性、標點檢查）。接上 AI API 後，內容理解會更準確。</p>';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function downloadReport(total,grade){
+  var title=document.getElementById('title').value||'（未填題目）';
+  var txt='AI 作文批改單\n題目：'+title+'\n總分：'+total+'（'+grade+'）\n\n作文原文：\n'+document.getElementById('essay').value+'\n\n— 由 AI 作文批改（示範版）產生，老師請再複核後給最終分數 —';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='作文批改單.txt';a.click();
+}
+updateCount();
+</script>
+</body>
+</html>
